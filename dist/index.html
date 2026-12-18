@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gesture Quest – The Ultimate Platform Adventure</title>
+    <script type="module" crossorigin src="./assets/index-C3ZjCyG3.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-B-qQeIcT.css">
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="game-canvas"></canvas>
+
+      <!-- HUD -->
+      <div id="hud" class="hidden">
+        <div class="hud-top-left">
+          <div class="stat-pill">
+            <span class="stat-label">SCORE</span>
+            <span id="hud-score" class="stat-value">0</span>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-label">COINS</span>
+            <span id="hud-coins" class="stat-value">0</span>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-label">LEVEL</span>
+            <span id="hud-level" class="stat-value">1 / 3</span>
+          </div>
+        </div>
+
+        <div class="hud-top-center">
+          <div class="progress-wrap">
+            <div class="progress-label">
+              <span id="hud-level-name">Emerald Floating Isles</span>
+              <span id="hud-progress-pct">0%</span>
+            </div>
+            <div class="progress-bar">
+              <div id="hud-progress-fill" class="progress-fill"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-top-right">
+          <div id="gesture-badge" class="gesture-badge">
+            <span class="gesture-dot"></span>
+            <span id="gesture-status-text">Waiting for hand...</span>
+          </div>
+          <button id="btn-pause" class="icon-btn" title="Pause (Thumbs Up)">⏸</button>
+          <button id="btn-restart" class="icon-btn" title="Restart Level">↻</button>
+        </div>
+
+        <!-- Webcam Preview -->
+        <div id="webcam-container" class="webcam-container">
+          <video id="webcam-video" autoplay playsinline muted></video>
+          <canvas id="webcam-overlay"></canvas>
+          <div class="webcam-caption">Hand Tracker</div>
+        </div>
+
+        <!-- Toast / Feedback -->
+        <div id="toast-banner" class="toast-banner hidden"></div>
+      </div>
+
+      <!-- Start Screen -->
+      <div id="start-screen" class="overlay-screen">
+        <div class="card start-card">
+          <div class="badge-tag">Webcam Hand-Controlled 3D Platformer</div>
+          <h1>Gesture Quest</h1>
+          <p class="subtitle">The Ultimate Platform Adventure</p>
+
+          <div class="gesture-grid">
+            <div class="gesture-item">
+              <span class="g-icon">🖐️</span>
+              <div><strong>Open Palm</strong><br />Move Forward</div>
+            </div>
+            <div class="gesture-item">
+              <span class="g-icon">👈 / 👉</span>
+              <div><strong>Hand Left / Right</strong><br />Steer Left / Right</div>
+            </div>
+            <div class="gesture-item">
+              <span class="g-icon">⬆️</span>
+              <div><strong>Quick Upward Flick</strong><br />Jump</div>
+            </div>
+            <div class="gesture-item">
+              <span class="g-icon">✊</span>
+              <div><strong>Closed Fist</strong><br />Stop Movement</div>
+            </div>
+            <div class="gesture-item">
+              <span class="g-icon">🙌</span>
+              <div><strong>Both Hands Raised</strong><br />Special High Jump</div>
+            </div>
+            <div class="gesture-item">
+              <span class="g-icon">👍</span>
+              <div><strong>Thumbs Up</strong><br />Pause / Resume</div>
+            </div>
+          </div>
+
+          <div class="settings-row">
+            <label>
+              Gesture Sensitivity:
+              <input id="sensitivity-slider" type="range" min="0.5" max="2.0" step="0.1" value="1.0" />
+              <span id="sensitivity-val">1.0x</span>
+            </label>
+          </div>
+
+          <div class="start-actions">
+            <button id="btn-play" class="primary-btn">Start with Webcam</button>
+            <button id="btn-play-keyboard" class="secondary-btn">Play with Keyboard (Fallback)</button>
+          </div>
+          <p class="hint-text">No keyboard needed in webcam mode! Works best in a well-lit room.</p>
+        </div>
+      </div>
+
+      <!-- Calibration Screen -->
+      <div id="calibration-screen" class="overlay-screen hidden">
+        <div class="card cal-card">
+          <h2>Hand Calibration</h2>
+          <p>Hold your open hand in front of the camera so we can center your neutral steering zone.</p>
+          <div class="cal-preview-box">
+            <div id="cal-status" class="cal-status">Initializing camera & MediaPipe...</div>
+            <div class="cal-bar-wrap">
+              <div id="cal-progress" class="cal-bar-fill"></div>
+            </div>
+          </div>
+          <button id="btn-skip-cal" class="secondary-btn">Skip Calibration</button>
+        </div>
+      </div>
+
+      <!-- Pause Screen -->
+      <div id="pause-screen" class="overlay-screen hidden">
+        <div class="card">
+          <h2>Game Paused</h2>
+          <p>Show a <strong>Thumbs Up 👍</strong> or click Resume to continue.</p>
+          <div class="settings-row">
+            <label>
+              Sensitivity:
+              <input id="pause-sensitivity-slider" type="range" min="0.5" max="2.0" step="0.1" value="1.0" />
+              <span id="pause-sensitivity-val">1.0x</span>
+            </label>
+          </div>
+          <div class="start-actions">
+            <button id="btn-resume" class="primary-btn">Resume</button>
+            <button id="btn-quit" class="secondary-btn">Main Menu</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Level Complete / Victory Screen -->
+      <div id="victory-screen" class="overlay-screen hidden">
+        <div class="card">
+          <h2 id="victory-title">Level Complete!</h2>
+          <p id="victory-subtitle">You reached the finish portal!</p>
+          <div class="victory-stats">
+            <div>Score: <strong id="vic-score">0</strong></div>
+            <div>Coins: <strong id="vic-coins">0</strong></div>
+          </div>
+          <div class="start-actions">
+            <button id="btn-next-level" class="primary-btn">Next Level</button>
+            <button id="btn-replay" class="secondary-btn">Replay</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
